@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>liquid-meme</title>
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+
+    body{
+      background: url("l1.png") center center / contain no-repeat;
+      background-color: #fff; 
+    }
+
+    #float-layer{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sprite{
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      opacity: 0.35;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="float-layer"></div>
+
+  <script>
+    const COUNT = 40, SIZE_MIN = 24, SIZE_MAX = 90, SPEED_MIN = 10, SPEED_MAX = 45;
+    const layer = document.getElementById("float-layer");
+    const sprites = [];
+    const rand = (min, max) => Math.random() * (max - min) + min;
+
+    function makeSprite(){
+      const el = document.createElement("img");
+      el.className = "sprite";
+      el.src = "1.png";
+      el.alt = "";
+
+      const size = rand(SIZE_MIN, SIZE_MAX);
+      el.style.width = size + "px";
+      el.style.height = "auto";
+
+      const s = {
+        el,
+        x: rand(0, innerWidth),
+        y: rand(0, innerHeight),
+        vx: (Math.random() < 0.5 ? -1 : 1) * rand(SPEED_MIN, SPEED_MAX),
+        vy: (Math.random() < 0.5 ? -1 : 1) * rand(SPEED_MIN, SPEED_MAX),
+        rot: rand(0, 360),
+        vr: rand(-40, 40),
+      };
+
+      layer.appendChild(el);
+      sprites.push(s);
+    }
+
+    for (let i = 0; i < COUNT; i++) makeSprite();
+
+    let last = performance.now();
+    function tick(now){
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      const w = innerWidth, h = innerHeight;
+
+      for (const s of sprites){
+        s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
+
+        const r = s.el.getBoundingClientRect();
+        const sw = r.width || 64, sh = r.height || 64;
+
+        if (s.x < -sw) s.x = w + sw;
+        if (s.x > w + sw) s.x = -sw;
+        if (s.y < -sh) s.y = h + sh;
+        if (s.y > h + sh) s.y = -sh;
+
+        s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.rot}deg)`;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
